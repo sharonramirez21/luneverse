@@ -180,7 +180,7 @@ function Inicio() {
       <section className="seccion">
           <div className="seccion-cab">
             <h2>Conocé a los integrantes</h2>
-            <Link to="/manada" className="ver-todo">Ver todos →</Link>
+            <Link to="/integrantes" className="ver-todo">Ver todos →</Link>
           </div>
 
           <div className="tira-integrantes">

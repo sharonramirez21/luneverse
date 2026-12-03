@@ -1,12 +1,20 @@
+
 import { useState } from "react";
+import { useColeccion } from "../context/Coleccion";
 
 function IntegranteCard({ integrante }) {
-  const [girada, setGirada] = useState(false);
+  const [girada, setGiradas] = useState(false);
+  const { completarMision } = useColeccion();
+
+  function girar() {
+    setGiradas(!girada);
+    completarMision("carta");
+  }
 
   function alTeclear(e) {
     if (e.key === "Enter" || e.key === " ") {
       e.preventDefault();
-      setGirada(!girada);
+      girar();
     }
   }
 
@@ -17,13 +25,17 @@ function IntegranteCard({ integrante }) {
       tabIndex={0}
       aria-pressed={girada}
       aria-label={`Carta de ${integrante.nombre}. Tocá para darla vuelta`}
-      onClick={() => setGirada(!girada)}
+      onClick={girar}
       onKeyDown={alTeclear}
     >
       <div className="flip-interior">
+
         {/* Frente */}
         <div className="flip-cara frente panel">
-          <div className="carta-banda" style={{ background: integrante.color }}>
+          <div
+            className="carta-banda"
+            style={{ background: integrante.color }}
+          >
             {integrante.nombre}
           </div>
 
@@ -38,14 +50,20 @@ function IntegranteCard({ integrante }) {
           ) : (
             <div
               className="carta-foto carta-inicial"
-              style={{ background: integrante.color, borderColor: integrante.color }}
+              style={{
+                background: integrante.color,
+                borderColor: integrante.color
+              }}
             >
               {integrante.nombre[0]}
             </div>
           )}
 
           <div className="carta-pie">
-            <span className="chip" style={{ background: integrante.color }}>
+            <span
+              className="chip"
+              style={{ background: integrante.color }}
+            >
               {integrante.posicion}
             </span>
             <small>Tocá para girar</small>
@@ -54,7 +72,10 @@ function IntegranteCard({ integrante }) {
 
         {/* Dorso */}
         <div className="flip-cara dorso panel">
-          <div className="carta-banda" style={{ background: integrante.color }}>
+          <div
+            className="carta-banda"
+            style={{ background: integrante.color }}
+          >
             {integrante.nombre}
           </div>
 
@@ -76,6 +97,7 @@ function IntegranteCard({ integrante }) {
             )}
           </dl>
         </div>
+
       </div>
     </div>
   );
