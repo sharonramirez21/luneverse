@@ -1,5 +1,7 @@
+
 import Cronometro from "./Cronometro";
-import { useNivel } from "../context/Nivel.jsx"; // 1. import nuevo
+import { useNivel } from "../context/Nivel.jsx";
+import { useColeccion } from "../context/Coleccion.jsx";
 
 const ETIQUETAS = {
   abierta: "ABIERTA",
@@ -20,8 +22,17 @@ function VotacionCard({ v }) {
   const abierta = v.estado === "abierta";
   const cerrada = v.estado === "cerrada";
 
-  const { registrarVoto, votoHoy } = useNivel(); // 2. hook nuevo
+  const { registrarVoto, votoHoy } = useNivel();
+  const { completarMision } = useColeccion();
+
   const yaVoto = votoHoy(v.id);
+
+  function manejarVoto() {
+    if (abierta) {
+      registrarVoto(v.id);
+      completarMision("votar");
+    }
+  }
 
   return (
     <article className={`vcard panel ${cerrada ? "vcard-cerrada" : ""}`}>
@@ -44,7 +55,9 @@ function VotacionCard({ v }) {
       <p>{v.descripcion}</p>
 
       {cerrada ? (
-        <p className="vcard-etiqueta">Cerró · {formatear(v.cierre)}</p>
+        <p className="vcard-etiqueta">
+          Cerró · {formatear(v.cierre)}
+        </p>
       ) : (
         <>
           <p className="vcard-etiqueta">
@@ -61,7 +74,7 @@ function VotacionCard({ v }) {
           href={v.link}
           target="_blank"
           rel="noreferrer"
-          onClick={() => abierta && registrarVoto(v.id)} // 3. da XP al hacer clic
+          onClick={manejarVoto}
         >
           {abierta
             ? yaVoto

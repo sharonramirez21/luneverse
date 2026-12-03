@@ -1,8 +1,10 @@
+
 import { useEffect, useState } from "react";
 import { votaciones } from "../data/votaciones";
 import { estadoDe } from "../utils/estadoVotacion";
 import VotacionCard from "../components/VotacionCard";
-import "./Inicio.css"; // reutiliza .pildora, .votaciones-grid, .vacio, etc.
+import { useColeccion } from "../context/Coleccion";
+import "./Inicio.css";
 
 const filtros = [
   { id: "abierta", texto: "Abiertas" },
@@ -22,15 +24,27 @@ function Votaciones() {
   const [filtro, setFiltro] = useState("abierta");
   const [ahora, setAhora] = useState(Date.now());
 
+  const { completarMision } = useColeccion();
+
+  // Completar misión al entrar a la página
+  useEffect(() => {
+    completarMision("votaciones");
+  }, [completarMision]);
+
   useEffect(() => {
     const id = setInterval(() => setAhora(Date.now()), 30000);
     return () => clearInterval(id);
   }, []);
 
-  const todas = votaciones.map((v) => ({ ...v, estado: estadoDe(v, ahora) }));
+  const todas = votaciones.map((v) => ({
+    ...v,
+    estado: estadoDe(v, ahora),
+  }));
 
   const cuenta = (id) =>
-    id === "todas" ? todas.length : todas.filter((v) => v.estado === id).length;
+    id === "todas"
+      ? todas.length
+      : todas.filter((v) => v.estado === id).length;
 
   const orden = { abierta: 0, proxima: 1, cerrada: 2 };
 
@@ -38,9 +52,11 @@ function Votaciones() {
     .filter((v) => filtro === "todas" || v.estado === filtro)
     .sort((a, b) => {
       if (a.estado !== b.estado) return orden[a.estado] - orden[b.estado];
-      if (a.estado === "abierta") return new Date(a.cierre) - new Date(b.cierre);
-      if (a.estado === "proxima") return new Date(a.inicio) - new Date(b.inicio);
-      return new Date(b.cierre) - new Date(a.cierre); // cerradas: la más reciente primero
+      if (a.estado === "abierta")
+        return new Date(a.cierre) - new Date(b.cierre);
+      if (a.estado === "proxima")
+        return new Date(a.inicio) - new Date(b.inicio);
+      return new Date(b.cierre) - new Date(a.cierre);
     });
 
   return (
@@ -65,7 +81,9 @@ function Votaciones() {
         ))}
       </div>
 
-      {lista.length === 0 && <div className="vacio">{vacioTexto[filtro]}</div>}
+      {lista.length === 0 && (
+        <div className="vacio">{vacioTexto[filtro]}</div>
+      )}
     </div>
   );
 }
