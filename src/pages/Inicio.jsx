@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { votaciones } from "../data/votaciones";
@@ -27,12 +28,19 @@ function Inicio() {
   const [ahora, setAhora] = useState(Date.now());
   const { tiene } = useColeccion();
   const [verVideo, setVerVideo] = useState(false);
-  const destacado = videos[0];
+
+  // Obtener automáticamente el video más reciente
+  const destacado = [...videos].sort(
+    (a, b) => new Date(b.fecha) - new Date(a.fecha)
+  )[0];
+
   const [verDisco, setVerDisco] = useState(false);
+
+  // Obtener el último lanzamiento musical
   const ultimo = [...discos].sort(
     (a, b) => new Date(b.fecha) - new Date(a.fecha)
   )[0];
-  
+
   useEffect(() => {
     const id = setInterval(() => setAhora(Date.now()), 30000);
     return () => clearInterval(id);
@@ -56,7 +64,7 @@ function Inicio() {
           mirá los próximos eventos y coleccioná a las mascotas.
         </p>
 
-       <div className="hero-mascotas">
+        <div className="hero-mascotas">
           {mascotas
             .filter((m) => tiene(m.id))
             .slice(0, 5)
@@ -75,8 +83,10 @@ function Inicio() {
       {destacado && (
         <section className="seccion destacado">
           <div className="seccion-cab">
-            <h2>Video destacado</h2>
-            <Link to="/videos" className="ver-todo">Ver todos los videos →</Link>
+            <h2>Último video</h2>
+            <Link to="/videos" className="ver-todo">
+              Ver todos los videos →
+            </Link>
           </div>
 
           <div className="destacado-caja panel">
@@ -103,9 +113,16 @@ function Inicio() {
               )}
             </div>
             <h3 className="destacado-titulo">{destacado.titulo}</h3>
+            <p className="destacado-fecha">
+              Publicado el{" "}
+              {new Date(destacado.fecha + "T00:00:00").toLocaleDateString(
+                "es-AR"
+              )}
+            </p>
           </div>
         </section>
       )}
+
       <section className="seccion" id="votaciones">
         <h2>Tablero de votaciones</h2>
         <div className="pildoras">
@@ -137,7 +154,9 @@ function Inicio() {
         <section className="seccion">
           <div className="seccion-cab">
             <h2>Último lanzamiento</h2>
-            <Link to="/discografia" className="ver-todo">Ver discografía →</Link>
+            <Link to="/discografia" className="ver-todo">
+              Ver discografía →
+            </Link>
           </div>
 
           <div className="lanzamiento panel">
@@ -151,11 +170,15 @@ function Inicio() {
 
             <div className="lanzamiento-info">
               <span className="lanzamiento-tipo">
-                {ultimo.tipo} · {new Date(`${ultimo.fecha}T00:00:00`).toLocaleDateString("es-AR", {
-                  day: "numeric",
-                  month: "long",
-                  year: "numeric",
-                })}
+                {ultimo.tipo} ·{" "}
+                {new Date(`${ultimo.fecha}T00:00:00`).toLocaleDateString(
+                  "es-AR",
+                  {
+                    day: "numeric",
+                    month: "long",
+                    year: "numeric",
+                  }
+                )}
               </span>
               <h3>{ultimo.titulo}</h3>
 
@@ -168,7 +191,10 @@ function Inicio() {
                   allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
                 />
               ) : (
-                <button className="boton-juego" onClick={() => setVerDisco(true)}>
+                <button
+                  className="boton-juego"
+                  onClick={() => setVerDisco(true)}
+                >
                   Escuchar ahora
                 </button>
               )}
@@ -178,29 +204,37 @@ function Inicio() {
       )}
 
       <section className="seccion">
-          <div className="seccion-cab">
-            <h2>Conocé a los integrantes</h2>
-            <Link to="/integrantes" className="ver-todo">Ver todos →</Link>
-          </div>
+        <div className="seccion-cab">
+          <h2>Conocé a los integrantes</h2>
+          <Link to="/integrantes" className="ver-todo">
+            Ver todos →
+          </Link>
+        </div>
 
-          <div className="tira-integrantes">
-            {integrantes.map((i) => (
-              <div key={i.id} className="tira-integrante">
-                <IntegranteCard integrante={i} />
-              </div>
-            ))}
-          </div>
+        <div className="tira-integrantes">
+          {integrantes.map((i) => (
+            <div key={i.id} className="tira-integrante">
+              <IntegranteCard integrante={i} />
+            </div>
+          ))}
+        </div>
       </section>
-      
+
       <section className="seccion">
         <div className="seccion-cab">
           <h2>Conocé a las mascotas</h2>
-          <Link to="/mascotas" className="ver-todo">Ver Lunedex →</Link>
+          <Link to="/mascotas" className="ver-todo">
+            Ver Lunedex →
+          </Link>
         </div>
         <div className="tira">
           {mascotas.map((m) =>
             tiene(m.id) ? (
-              <Link key={m.id} to={`/mascotas/${m.id}`} className="mini panel">
+              <Link
+                key={m.id}
+                to={`/mascotas/${m.id}`}
+                className="mini panel"
+              >
                 <img src={m.imagen} alt={m.nombre} loading="lazy" />
                 <span>N.º {String(m.id).padStart(3, "0")}</span>
                 <strong>{m.nombre}</strong>

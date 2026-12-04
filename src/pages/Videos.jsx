@@ -1,3 +1,4 @@
+
 import { useRef, useState } from "react";
 import { videos, categorias, canalUrl } from "../data/videos";
 import { useMision } from "../context/Coleccion";
@@ -7,18 +8,30 @@ function Videos() {
   useMision("videos");
 
   const [categoria, setCategoria] = useState("Todos");
-  const [actual, setActual] = useState(videos[0]);
+
+  // Ordenar los videos del más reciente al más antiguo
+  const videosOrdenados = [...videos].sort(
+    (a, b) => new Date(b.fecha) - new Date(a.fecha)
+  );
+
+  // El video inicial será el más reciente
+  const [actual, setActual] = useState(videosOrdenados[0]);
+
   const [reproducir, setReproducir] = useState(false);
   const reproductor = useRef(null);
 
-  const lista = videos.filter(
+  // Filtrar por categoría y mantener el orden por fecha
+  const lista = videosOrdenados.filter(
     (v) => categoria === "Todos" || v.categoria === categoria
   );
 
   function elegir(v) {
     setActual(v);
     setReproducir(true);
-    reproductor.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    reproductor.current?.scrollIntoView({
+      behavior: "smooth",
+      block: "start",
+    });
   }
 
   if (!actual) {
@@ -46,8 +59,16 @@ function Videos() {
             allowFullScreen
           />
         </div>
+
         <div className="v-info">
           <h3>{actual.titulo}</h3>
+
+          <span className="v-cat">{actual.categoria}</span>
+
+          <span className="v-fecha">
+            {new Date(actual.fecha + "T00:00:00").toLocaleDateString("es-AR")}
+          </span>
+
           <a
             className="v-enlace"
             href={`https://www.youtube.com/watch?v=${actual.id}`}
@@ -86,13 +107,21 @@ function Videos() {
               />
               <span className="v-play"></span>
             </div>
+
             <strong>{v.titulo}</strong>
+
             <span className="v-cat">{v.categoria}</span>
+
+            <span className="v-fecha">
+              {new Date(v.fecha + "T00:00:00").toLocaleDateString("es-AR")}
+            </span>
           </button>
         ))}
       </div>
 
-      {lista.length === 0 && <p>No hay videos en esta categoría.</p>}
+      {lista.length === 0 && (
+        <p>No hay videos en esta categoría.</p>
+      )}
 
       <p className="v-canal">
         ¿Querés ver más?{" "}
